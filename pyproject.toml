@@ -1,7 +1,7 @@
 [project]
 name = "connector"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.1.1"
+description = "Utilitário para conexão com automações CompanyTech"
 readme = "README.md"
 authors = [
     { name = "eduardomizael", email = "eduardo.mizael@gmail.com" }

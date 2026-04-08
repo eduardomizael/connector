@@ -19,7 +19,14 @@ class TcpTransport:
     def connect(self) -> None:
         if self.is_connected():
             return
-        self.socket.connect(self.destination)
+        try:
+            self.socket.connect(self.destination)
+        except TimeoutError:
+            raise ConnectionError(f"A conexão com o equipamento {self.host}:{self.port} excedeu o tempo limite ({self.timeout}s).")
+        except ConnectionRefusedError:
+            raise ConnectionError(f"A conexão foi recusada pelo equipamento {self.host}:{self.port}. Verifique se a aplicação da automação está rodando.")
+        except OSError as e:
+            raise ConnectionError(f"Falha de rede ao conectar no equipamento {self.host}:{self.port} - {str(e)}")
 
     def reconnect(self) -> None:
         self.close()

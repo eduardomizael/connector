@@ -15,13 +15,23 @@ Em um projeto externo, rodando na mesma máquina em que este pacote esteja, exec
 uv add "/caminho/absoluto/para/connector"
 ```
 
+ou via git:
+
+```bash
+uv add git+https://github.com/eduardomizael/connector.git
+```
+
 **Usando `pip` em outro local:**
 
 ```bash
 pip install -e "/caminho/absoluto/para/connector"
 ```
 
-> **Nota:** Quando o pacote for publicado no ambiente remoto público do PyPI, você usara `uv add connector` ou `pip install connector` normalmente.
+ou via git:
+
+```bash
+pip install -e git+https://github.com/eduardomizael/connector.git
+```
 
 ### Exemplo Básico
 
@@ -49,44 +59,41 @@ Ao criar a instância do cliente com `build_tcp_client`, você terá em mãos ma
 
 ### Abastecimentos e Monitoração
 
-* `get_status()`: Solicita confirmação de comunicação e status vivo do equipamento.
-* `get_refuelling_paf1()`: Resgata blocos completos de informações (volumes, preço, totais) para o abastecimento em memória pendente mais antigo (perfeito para PAF-ECF e conciliação BR).
-* `advance_sale_pointer()`: Manda o dispositivo físico liberar a memória e prosseguir a fila após você salvar no seu banco de dados local.
+* `get_status()`: Retorna status das bombas.
+* `get_refuelling_paf1()`: Retorna informação do abastacimento no ponteiro atual da automação.
+* `advance_sale_pointer()`: Avança o ponteiro de leitura de vendas da automação.
 
 ### Gestão de Preços (Unit_Prices)
 
-* `get_unit_price()` / `set_unit_price()`: Operações isoladas que resgatam ou atualizam o valor programado dentro de um determinado `nozzle` (bico). Conta também com versão estendida `_extended` para terminais compatíveis com Débito/PIX.
-* `get_unit_prices()` / `set_unit_prices()`: Coleta e aplica preços de forma controlada em **lote**, enviando vários de uma vez com sleeps projetados contra saturação do IP.
-* `get_all_unit_prices()`: Mapeia de surpresa a planta toda do posto, lendo passivamente até 12 canais totais num loop único.
+* `get_unit_price()`: Lê o preço de um bico.
+* `set_unit_price()`: Grava o preço de um bico.
+* `get_unit_prices()`: Lê os preços dos bicos selecionados.
+* `set_unit_prices()`: Grava os preços nos bicos selecionados.
 
 ### Controle de Frentistas e Cartões (Identificadores)
 
-* `get_identifier()` / `set_identifier()`: Lê ou escreve fisicamente permissões de iButton e tags na memória base.
-* `get_identifiers()`: Extração em massa paginada do pool de registros inteiros.
-* `delete_identifier()` / `clear_identifiers()`: Revoga percursores de identificação, desativando acesso na ilha.
-* **Blacklist:** Familia inteira de métodos (`blacklist_identifier`, `unblacklist_identifier`, `clear_blacklist`) projetada para barrar acesso momentâneo a determinadas tags que não podem ser autorizadas por restrição comercial do host.
+* `get_identifier()`: Lê um identificador da memória da automação.
+* `set_identifier()`: Grava um identificador na memória da automação.
+* `get_identifiers()`: Lê todos os identificadores gravados na memória da automação.
+* `delete_identifier()`: Apaga um identificador da memória da automação.
+* `clear_identifiers()`: Apaga todos os identificadores da memória da automação.
+
+#### **Blacklist:** Comandos de lista negra
+
+* `blacklist_identifier`: Adiciona um identificador à lista negra.
+* `unblacklist_identifier`: Remove um identificador da lista negra.
+* `clear_blacklist`: Limpa a lista negra.
 
 ### Infraestrutura
 
-* `get_clock()` / `set_clock()`: Interage com o RTC (Real-Time Clock) soldado na placa mãe da automação sincronizando tempo entre as transações do posto.
+* `get_clock()`: Lê o relógio da automação.
+* `set_clock()`: Grava o relógio da automação.
 
 ---
 
-## 🛠 Desenvolvimento e Testes Locais
+## Próximos passos
 
-Para contribuir com o projeto e utilizar sua infra-estrutura de testes embarcada, sugerimos que utilize o [`uv`](https://github.com/astral-sh/uv).
-
-Na raiz **deste repositório**:
-
-1. **Rodar os Testes** (Instala o ambiente local e roda os scripts unificados do Pytest nas pastas raiz):
-
-   ```bash
-   uv run pytest tests/
-   ```
-
-2. **Abrir uma Sessão Interativa do Python isolada com os arquivos do pacote prontos**:
-
-   ```bash
-   uv run python
-   >>> from connector import AutomationClient
-   ```
+* Implementar conector para comunicação serial.
+* Implementar o restante dos comandos de comunicação com a automação de acordo com manual/documentação oficial.
+* Solução de bugs menores e tratamentos de exceções.
+* extender testes unitários.
